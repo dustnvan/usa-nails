@@ -4,10 +4,12 @@ import HomePage from './Pages/HomePage';
 import BookPage from './Pages/BookPage';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import SelectDateTime from './Pages/SelectDateTime';
+import DemoBanner from './components/DemoBanner';
 
 function App() {
   return (
     <div className="no-scrollbar">
+      <DemoBanner />
       <Router>
         <Routes>
           <Route path="/" element={<HomePage />} />

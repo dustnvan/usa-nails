@@ -1,12 +1,12 @@
 import React from 'react';
 import Dropdown from './Dropdown';
 import { useState, useEffect } from 'react';
-import axios from 'axios';
 import Loading from './Loading';
 import categoriesDummyData from '../dummyData/categoriesDummyData';
 import serviceDummyData from '../dummyData/servicesDummyData';
 import { toast, ToastContainer } from 'react-toastify';
 import { Staff, Category, Service } from '../types/booking';
+import { getCategories, getServices } from '../utils/api';
 
 interface ServicesProps {
   searchQuery: string;
@@ -31,15 +31,13 @@ const Services = ({
 
     const fetchAll = async () => {
       try {
-        const categoryRes = await axios.get(
-          `${import.meta.env.VITE_RENDER_API}/api/categories`
-        );
-        const serviceRes = await axios.get(
-          `${import.meta.env.VITE_RENDER_API}/api/services`
-        );
+        const [categories, services] = await Promise.all([
+          getCategories(),
+          getServices(),
+        ]);
 
-        setCategories(categoryRes.data);
-        setServices(serviceRes.data);
+        setCategories(categories);
+        setServices(services);
       } catch (error) {
         console.error('Error fetching data:', error);
         toast.error(

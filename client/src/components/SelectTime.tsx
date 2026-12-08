@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { toZonedTime } from 'date-fns-tz';
-import axios from 'axios';
 import Loading from './Loading';
 import { ToastContainer, toast } from 'react-toastify';
-import { Booking } from '../types/booking';
+import { getBookedDates } from '../utils/api';
 
 interface TimeSelectorProps {
   setSelectedDateTime: (date: Date) => void;
@@ -16,7 +15,7 @@ const TimeSelector = ({
   selectedDateTime,
   setFinishedSelections,
 }: TimeSelectorProps) => {
-  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [bookedDates, setBookedDates] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
 
   const startHour = 9;
@@ -32,10 +31,7 @@ const TimeSelector = ({
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await axios.get(
-          `${import.meta.env.VITE_RENDER_API}/api/bookings`
-        );
-        setBookings(response.data);
+        setBookedDates(await getBookedDates());
       } catch (error) {
         if (error instanceof Error) {
           console.error(error.message);
@@ -58,8 +54,8 @@ const TimeSelector = ({
     for (let hour = startHour; hour < endHour; hour++) {
       for (let minute = 0; minute < 60; minute += interval) {
         const time = new Date(selectedDateTime);
-        time.setHours(hour);
-        time.setMinutes(minute);
+        // Zero the seconds too, or today's slots never match saved bookings
+        time.setHours(hour, minute, 0, 0);
 
         if (hour < 12) {
           morningSlots.push(time);
@@ -101,8 +97,8 @@ const TimeSelector = ({
               minute: '2-digit',
             });
 
-            const bookedSlots = bookings.map((booking) =>
-              toZonedTime(booking.date, timeZone).getTime()
+            const bookedSlots = bookedDates.map((date) =>
+              toZonedTime(date, timeZone).getTime()
             );
             const isBooked = bookedSlots.includes(slot.getTime());
 

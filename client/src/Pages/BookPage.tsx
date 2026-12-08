@@ -8,10 +8,11 @@ import SubHeader from '../components/SubHeader';
 import { validatePhoneNum, validateName } from '../utils/validation';
 import Confetti from 'react-confetti';
 import { useWindowSize } from 'react-use';
-import axios from 'axios';
+import { toast, ToastContainer } from 'react-toastify';
 import { fromZonedTime } from 'date-fns-tz';
 import PolicyModal from '../components/PolicyModal';
 import { Selection } from '../types/booking';
+import { createBooking, useDemoMode } from '../utils/api';
 
 const BookPage = () => {
   const submitButtonRef = useRef<HTMLInputElement>(null);
@@ -22,6 +23,7 @@ const BookPage = () => {
   const [nameError, setNameError] = useState('');
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [policyModal, setPolicyModal] = useState(false);
+  const demo = useDemoMode();
 
   // If no selections, redirect to home
   const [loading, setLoading] = useState(true);
@@ -42,7 +44,7 @@ const BookPage = () => {
   }, [selections, navigate]);
 
   const { width, height } = useWindowSize();
-  const formattedDate = selectedDateTime.toLocaleString('en-US', {
+  const formattedDate = selectedDateTime?.toLocaleString('en-US', {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
@@ -65,6 +67,7 @@ const BookPage = () => {
 
     if (!validateForm()) {
       alert('Please fill out the form correctly.');
+      return;
     }
 
     const newBooking = {
@@ -78,12 +81,10 @@ const BookPage = () => {
     };
 
     try {
-      const response = await axios.post(
-        `${import.meta.env.VITE_RENDER_API}/api/bookings`,
-        newBooking
-      );
+      await createBooking(newBooking);
     } catch (error) {
       console.error(error);
+      toast.error('Couldn’t book your appointment. Please try again.');
       return;
     }
 
@@ -94,6 +95,11 @@ const BookPage = () => {
 
   return (
     <>
+      <ToastContainer
+        position="bottom-center"
+        autoClose={3000}
+        closeOnClick={true}
+      />
       <Header />
       <SubHeader
         text="Book your appointment"
@@ -217,7 +223,9 @@ const BookPage = () => {
           tweenDuration={300}
           onConfettiComplete={() => {
             alert(
-              `Thank you ${name}! Your appointment has been booked on ${formattedDate}.`
+              demo
+                ? `Thank you ${name}! This is a demo, so no real appointment was made for ${formattedDate}.`
+                : `Thank you ${name}! Your appointment has been booked on ${formattedDate}.`
             );
             navigate('/');
           }}

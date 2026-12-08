@@ -1,10 +1,10 @@
 import StaffBtn from './StaffBtn';
 import Loading from './Loading';
 import { useState, useEffect } from 'react';
-import axios from 'axios';
 import staffDummyData from '../dummyData/staffDummyData';
 import { toast, ToastContainer } from 'react-toastify';
 import { Staff, Service } from '../types/booking';
+import { getStaff } from '../utils/api';
 
 interface StaffListProps {
   searchQuery: string;
@@ -27,10 +27,7 @@ const StaffList = ({
 
     const fetchStaff = async () => {
       try {
-        const response = await axios.get(
-          `${import.meta.env.VITE_RENDER_API}/api/staff`
-        );
-        setStaff(response.data);
+        setStaff(await getStaff());
       } catch (error) {
         console.error('Error fetching data:', error);
         toast.error('Couldn’t load live staff data. Showing fallback content.');
